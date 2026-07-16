@@ -1,0 +1,6 @@
+node_modules
+dist
+backend-dev.out.log
+backend-dev.err.log
+*.log
+.env
