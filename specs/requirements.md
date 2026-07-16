@@ -5,7 +5,7 @@ Este documento detalla de manera exhaustiva los 15 requerimientos funcionales de
 
 ---
 
-## ndice de Requerimientos
+## indice de Requerimientos
 
 1. [RF-01: Registro de Cliente](#rf-01-registro-de-cliente)
 2. [RF-02: Inicio de Sesion](#rf-02-inicio-de-sesion)
@@ -28,7 +28,7 @@ Este documento detalla de manera exhaustiva los 15 requerimientos funcionales de
 ### RF-01: Registro de Cliente
 
 **Descripcion:**
-El sistema debe permitir que un visitante (GUEST) cree una cuenta de cliente en la plataforma ingresando sus datos personales y credenciales. Al completarse con xito, se iniciar sesion automticamente y se le redirigir a la pgina de inicio.
+El sistema debe permitir que un visitante (GUEST) cree una cuenta de cliente en la plataforma ingresando sus datos personales y credenciales. Al completarse con exito, se iniciar sesion automticamente y se le redirigir a la pgina de inicio.
 
 *   **Actores:** GUEST
 *   **Precondicin:** El visitante no debe tener una sesion activa en el sistema.
@@ -37,8 +37,8 @@ El sistema debe permitir que un visitante (GUEST) cree una cuenta de cliente en 
 #### Flujo Principal:
 1. El visitante accede a la pgina de registro (`/auth/registro`).
 2. El sistema presenta el formulario de registro solicitando: Nombre, Apellido, Email, Telefono, Contrasena y Confirmar Contrasena.
-3. El visitante completa los campos y enva el formulario.
-4. El sistema valida que los campos requeridos no estn vacos.
+3. El visitante completa los campos y envia el formulario.
+4. El sistema valida que los campos requeridos no estan vacios.
 5. El sistema valida el formato de correo electronico y que la contrasena cumpla con los requisitos mnimos de seguridad definidos para la version (mnimo 6 caracteres).
 6. El sistema verifica que el correo electronico no se encuentre registrado previamente.
 7. El sistema cifra la contrasena utilizando `bcrypt` (factor de costo de 12).
