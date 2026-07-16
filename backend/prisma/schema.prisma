@@ -1,0 +1,388 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ──────────── ENUMS ────────────
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  CUSTOMER
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  CARD
+  YAPE
+  PLIN
+}
+
+enum QuoteStatus {
+  PENDING
+  REVIEWED
+  APPROVED
+  REJECTED
+}
+
+enum InventoryMovementType {
+  IN
+  OUT
+  ADJUSTMENT
+}
+
+// ──────────── MODELS ────────────
+
+model User {
+  id          String    @id @default(uuid())
+  name        String    @db.VarChar(100)
+  lastName    String    @db.VarChar(100)
+  email       String    @unique @db.VarChar(255)
+  password    String    @db.VarChar(255)
+  phone       String?   @db.VarChar(20)
+  role        UserRole  @default(CUSTOMER)
+  isActive    Boolean   @default(true)
+  lastLoginAt DateTime?
+  loginAttempts   Int       @default(0)
+  lockedUntil     DateTime?
+
+  cart                  Cart?
+  orders                Order[]
+  quotes                Quote[]
+  quotesResponded       Quote[]              @relation("QuoteResponder")
+  inventoryMovements    InventoryMovement[]
+  refreshTokens         RefreshToken[]
+  passwordResets        PasswordReset[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique @db.VarChar(512)
+  userId    String
+  expiresAt DateTime
+  isRevoked Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model PasswordReset {
+  id        String    @id @default(uuid())
+  token     String    @unique @db.VarChar(512)
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_resets")
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  name        String    @unique @db.VarChar(100)
+  description String?   @db.Text
+  slug        String    @unique @db.VarChar(120)
+  isActive    Boolean   @default(true)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("categories")
+}
+
+model Brand {
+  id              String          @id @default(uuid())
+  name            String          @unique @db.VarChar(100)
+  logoUrl         String?         @db.VarChar(500)
+  isActive        Boolean         @default(true)
+  vehicleModels   VehicleModel[]
+  products        Product[]
+  compatibilities Compatibility[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@map("brands")
+}
+
+model VehicleModel {
+  id              String          @id @default(uuid())
+  name            String          @db.VarChar(100)
+  year            String?         @db.VarChar(20)
+  brandId         String
+  compatibilities Compatibility[]
+  createdAt       DateTime        @default(now())
+
+  brand Brand @relation(fields: [brandId], references: [id], onDelete: Restrict)
+
+  @@unique([name, brandId])
+  @@map("vehicle_models")
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  sku         String   @unique @db.VarChar(50)
+  name        String   @db.VarChar(255)
+  description String?  @db.Text
+  price       Decimal  @db.Decimal(10, 2)
+  stock       Int      @default(0)
+  minStock    Int      @default(5)
+  isActive    Boolean  @default(true)
+  weight      Decimal? @db.Decimal(8, 3)
+  dimensions  String?  @db.VarChar(100)
+  categoryId  String
+  brandId     String?
+
+  category            Category              @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brand               Brand?                @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  images              ProductImage[]
+  compatibilities     Compatibility[]
+  cartItems           CartItem[]
+  orderItems          OrderItem[]
+  quoteItems          QuoteItem[]
+  inventoryMovements  InventoryMovement[]
+  promotion           Promotion?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([brandId])
+  @@map("products")
+}
+
+model ProductImage {
+  id        String   @id @default(uuid())
+  productId String
+  url       String   @db.VarChar(500)
+  publicId  String   @db.VarChar(255)
+  order     Int      @default(0) @db.SmallInt
+  isMain    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_images")
+}
+
+model Compatibility {
+  id             String  @id @default(uuid())
+  productId      String
+  brandId        String
+  vehicleModelId String?
+
+  product      Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  brand        Brand         @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  vehicleModel VehicleModel? @relation(fields: [vehicleModelId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, brandId, vehicleModelId])
+  @@map("compatibilities")
+}
+
+model Promotion {
+  id              String   @id @default(uuid())
+  productId       String   @unique
+  discountedPrice Decimal  @db.Decimal(10, 2)
+  startDate       DateTime
+  endDate         DateTime
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("promotions")
+}
+
+model Cart {
+  id        String     @id @default(uuid())
+  userId    String     @unique
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        String  @id @default(uuid())
+  cartId    String
+  productId String
+  quantity  Int
+  unitPrice Decimal @db.Decimal(10, 2)
+
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+  @@map("cart_items")
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  orderNumber     String      @unique @db.VarChar(20)
+  userId          String
+  status          OrderStatus @default(PENDING)
+  paymentMethod   PaymentMethod @default(CASH)
+  totalAmount     Decimal     @db.Decimal(10, 2)
+  shippingAddress String      @db.Text
+  notes           String?     @db.Text
+  items           OrderItem[]
+  statusHistory   OrderStatusHistory[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt(sort: Desc)])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  productId String
+  productName String @db.VarChar(255)
+  quantity  Int
+  unitPrice Decimal @db.Decimal(10, 2)
+  subtotal  Decimal @db.Decimal(10, 2)
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(uuid())
+  orderId   String
+  status    OrderStatus
+  changedBy String?
+  createdAt DateTime    @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_status_history")
+}
+
+model Quote {
+  id             String      @id @default(uuid())
+  userId         String
+  status         QuoteStatus @default(PENDING)
+  message        String      @db.Text
+  responsePrice  Decimal?    @db.Decimal(10, 2)
+  responseNotes  String?     @db.Text
+  respondedById  String?
+  respondedAt    DateTime?
+  expiresAt      DateTime?
+  items          QuoteItem[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  user        User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  respondedBy User? @relation("QuoteResponder", fields: [respondedById], references: [id], onDelete: SetNull)
+
+  @@map("quotes")
+}
+
+model QuoteItem {
+  id          String  @id @default(uuid())
+  quoteId     String
+  productId   String?
+  productName String  @db.VarChar(255)
+  quantity    Int
+
+  quote   Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@map("quote_items")
+}
+
+model InventoryMovement {
+  id        String                @id @default(uuid())
+  productId String
+  userId    String
+  type      InventoryMovementType
+  quantity  Int
+  reason    String                @db.Text
+  orderId   String?
+  createdAt DateTime              @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([productId])
+  @@index([createdAt(sort: Desc)])
+  @@map("inventory_movements")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  code      String   @unique @db.VarChar(20)
+  title     String   @db.VarChar(180)
+  type      String   @db.VarChar(60)
+  priority  String   @db.VarChar(20)
+  status    String   @db.VarChar(20)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  code      String   @unique @db.VarChar(20)
+  userName  String   @db.VarChar(160)
+  action    String   @db.VarChar(180)
+  module    String   @db.VarChar(80)
+  result    String   @db.VarChar(30)
+  createdAt DateTime @default(now())
+
+  @@index([module])
+  @@index([createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+model SystemSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique @db.VarChar(120)
+  value     String   @db.Text
+  area      String   @db.VarChar(80)
+  updatedBy String   @db.VarChar(160)
+  status    String   @db.VarChar(20) @default("Activo")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([area])
+  @@map("system_settings")
+}

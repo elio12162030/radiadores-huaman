@@ -1,0 +1,129 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-white text-gray-900 font-sans antialiased transition-colors;
+  }
+
+  html.dark body {
+    @apply bg-slate-950 text-slate-100;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+  }
+}
+
+@layer components {
+  /* Custom components can be added here */
+  .btn-primary {
+    @apply bg-primary-600 hover:bg-primary-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+  }
+
+  .btn-secondary {
+    @apply bg-secondary-100 hover:bg-secondary-200 text-secondary-900 font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+  }
+
+  .btn-outline {
+    @apply border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all;
+  }
+
+  .card {
+    @apply bg-white rounded-lg shadow-md p-6;
+  }
+
+  .container-custom {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+}
+
+@layer utilities {
+  html.dark .bg-white {
+    @apply bg-slate-900;
+  }
+
+  html.dark .bg-gray-50,
+  html.dark .bg-gray-100,
+  html.dark .bg-slate-50,
+  html.dark .bg-slate-100 {
+    @apply bg-slate-800;
+  }
+
+  html.dark .text-gray-900,
+  html.dark .text-slate-950 {
+    @apply text-slate-100;
+  }
+
+  html.dark .text-gray-700,
+  html.dark .text-slate-700,
+  html.dark .text-slate-800 {
+    @apply text-slate-300;
+  }
+
+  html.dark .text-gray-600,
+  html.dark .text-slate-600,
+  html.dark .text-gray-500,
+  html.dark .text-slate-500 {
+    @apply text-slate-400;
+  }
+
+  html.dark .border-gray-200,
+  html.dark .border-slate-200,
+  html.dark .border-gray-300,
+  html.dark .border-slate-300 {
+    @apply border-slate-700;
+  }
+
+  html.dark .shadow-sm,
+  html.dark .shadow-md,
+  html.dark .shadow-lg {
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+  }
+
+  html.dark input,
+  html.dark textarea,
+  html.dark select,
+  html.dark .input-field {
+    @apply border-slate-700 bg-slate-900 text-slate-100;
+  }
+
+  html.dark input::placeholder,
+  html.dark textarea::placeholder {
+    color: rgb(100 116 139);
+  }
+
+  html.dark .hover\:bg-gray-50:hover,
+  html.dark .hover\:bg-slate-50:hover,
+  html.dark .hover\:bg-gray-100:hover {
+    @apply bg-slate-800;
+  }
+
+  html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+  html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+  html.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
+  html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+    @apply border-slate-800;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
