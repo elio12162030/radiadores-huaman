@@ -22,17 +22,16 @@ test('cart redirects guests to login prompt', async ({ page }) => {
   await expect(page.getByText(/Inicia sesion para guardar productos/i)).toBeVisible();
 });
 
-test('admin dashboard can be opened with configured credentials', async ({ page }) => {
-  const email = process.env.E2E_ADMIN_EMAIL;
-  const password = process.env.E2E_ADMIN_PASSWORD;
+test('login form can authenticate an admin and reach the dashboard', async ({ page }) => {
+  const email = process.env.E2E_ADMIN_EMAIL || 'admin@radiadores-huaman.com';
+  const password = process.env.E2E_ADMIN_PASSWORD || 'Admin1234!';
 
-  test.skip(!email || !password, 'Set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD to run admin flow.');
-
-  await page.goto('/admin/dashboard');
+  await page.goto('/login');
   await page.getByLabel(/Email/i).fill(email);
   await page.locator('#password').fill(password);
-  await page.locator('button[type="submit"]').click();
+  await page.getByRole('button', { name: /Iniciar Sesi/i }).click();
 
-  await expect(page).toHaveURL(/\/admin\/dashboard/);
+  await expect(page).toHaveURL('/');
+  await page.goto('/admin/dashboard');
   await expect(page.getByRole('heading', { name: /Dashboard/i })).toBeVisible();
 });

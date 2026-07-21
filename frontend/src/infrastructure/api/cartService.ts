@@ -3,17 +3,15 @@ import axiosClient from './axiosClient';
 export interface ApiCartItem {
   id: string;
   productId: string;
+  sku: string;
+  name: string;
   quantity: number;
   unitPrice: number;
+  currentPrice?: number;
+  stock?: number;
+  isActive?: boolean;
+  imageUrl?: string | null;
   subtotal?: number;
-  product?: {
-    id: string;
-    sku: string;
-    name: string;
-    price: number;
-    stock: number;
-    images?: Array<{ id: string; url: string; isMain?: boolean }>;
-  };
 }
 
 export interface ApiCart {

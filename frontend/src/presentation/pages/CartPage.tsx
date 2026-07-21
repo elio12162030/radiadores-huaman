@@ -248,17 +248,17 @@ function CartItemRow({
   onUpdate: (item: ApiCartItem, quantity: number) => void;
   onRemove: (item: ApiCartItem) => void;
 }) {
-  const image = item.product?.images?.find((entry) => entry.isMain) || item.product?.images?.[0];
+  const imageSrc = item.imageUrl;
 
   return (
     <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
       <div className="flex flex-1 items-center gap-3">
         <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-gray-100">
-          {image ? <img src={image.url} alt="" className="h-full w-full object-cover" /> : <Package className="h-6 w-6 text-gray-400" />}
+          {imageSrc ? <img src={imageSrc} alt={item.name} className="h-full w-full object-cover" /> : <Package className="h-6 w-6 text-gray-400" />}
         </div>
         <div>
-          <p className="font-semibold text-gray-900">{item.product?.name || 'Producto'}</p>
-          <p className="mt-1 text-xs text-gray-500">SKU {item.product?.sku}</p>
+          <p className="font-semibold text-gray-900">{item.name || 'Producto'}</p>
+          <p className="mt-1 text-xs text-gray-500">SKU {item.sku}</p>
           <p className="mt-1 text-sm font-semibold text-gray-900">{formatCurrency(item.unitPrice)}</p>
         </div>
       </div>
@@ -276,7 +276,7 @@ function CartItemRow({
           <span className="min-w-10 text-center text-sm font-semibold">{item.quantity}</span>
           <button
             type="button"
-            disabled={isUpdating || (!!item.product && item.quantity >= item.product.stock)}
+            disabled={isUpdating || (!!item.stock && item.quantity >= item.stock)}
             onClick={() => onUpdate(item, item.quantity + 1)}
             className="p-2 disabled:opacity-40"
           >
